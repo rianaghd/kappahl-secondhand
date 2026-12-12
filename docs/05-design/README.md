@@ -1,7 +1,7 @@
 # 05 – Design
 
 ## Klickbar prototyp
-🔗 **Prototyp:** _[länk kommer]_ (källkod: [`prototyp/index.html`](prototyp/index.html))
+🔗 **Prototyp:** [https://rianaghd.github.io/kappahl-secondhand/05-design/prototyp/](https://rianaghd.github.io/kappahl-secondhand/05-design/prototyp/) (källkod: [`prototyp/index.html`](prototyp/index.html))
 
 Prototypen är byggd i HTML. Alla plagg, butiker och personer är påhittade. På inloggningssidan väljer man vilken roll man vill testa.
 

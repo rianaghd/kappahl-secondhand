@@ -16,7 +16,7 @@ Ett gemensamt verktyg där butiker registrerar inlämnade second hand-plagg, bed
 | AI-logg | [docs/ai-logg.md](docs/ai-logg.md) |
 | Skärmdumpar av boardet | [docs/board/](docs/board/) |
 
-**Prototyp:** [docs/05-design/prototyp](docs/05-design/prototyp/index.html) (HTML, se [05-design](docs/05-design/README.md))
+**Prototyp:** [https://rianaghd.github.io/kappahl-secondhand/05-design/prototyp/](https://rianaghd.github.io/kappahl-secondhand/05-design/prototyp/) (HTML, se [05-design](docs/05-design/README.md))
 **GitHub Project:** [Kappahl Second Hand](https://github.com/users/rianaghd/projects/1)
 
 ## Del B – Bygg och leverera
