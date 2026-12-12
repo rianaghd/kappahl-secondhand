@@ -1,6 +1,6 @@
 # 02 – Kundfrågor
 
-## Mina frågor (ställda 8 dec, besvarade 12 dec)
+## Mina frågor 
 
 | # | Min fråga | Kundens svar | Vad det ändrade i lösningen |
 |---|---|---|---|

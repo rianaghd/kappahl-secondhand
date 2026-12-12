@@ -1,8 +1,11 @@
 # AI-logg
 
-| Datum | Vad jag använde AI till | Vad jag ändrade själv |
+| Vad | Vad AI gjorde | Vad jag gjorde |
 |---|---|---|
-| 2026-12-08 | Fick förslag på kundfrågor utifrån casebeskrivningen och de frågor och svar som redan fanns i tråden. | |
-| 2026-12-08 | Fick repostruktur och mallar för docs/01–05 genererade. | |
-| 2026-12-08 | Fick ett första utkast av den tekniska planen (ER-diagram, arkitektur, endpoints, behörighetsmatris, mätvärden) baserat på kundens svar. | |
-| 2026-12-08 | Fick ett skript som sätter upp etiketter, milestones och fält i GitHub Project. | |
+| Kundfrågor | – | Skrev mina tio frågor själv och postade dem i tråden. |
+| 01 Företaget | – | Skrev utifrån casebeskrivningen och Kappahls sidor. |
+| 02 Kundfrågor | – | Skrev kolumnen "Vad det ändrade i lösningen". | 
+| 03 och 04 | Skrev use cases, user stories och missbruksberättelser utifrån kundsvaren. | Tyckte att det var för stort och ändrade det till färre (7 → 6 use cases, 22 → 15 stories). |
+| 05 Design | Gjorde skisser, wireframes och den klickbara prototypen i HTML. | Valde HTML i stället för Figma och satte på GitHub Pages. |
+| 06 Teknisk plan | Skrev ER-diagram, endpoints, behörighetsmatris och mätvärden utifrån kundsvaren. | Sa vad som skulle stå i det och hur det skulle se ut. |
+| GitHub Project | Skript för etiketter, milestones och fält. Skapade issues #1–#23 och vyerna. | Körde skriptet. Ställde in gruppering och datum i vyerna, slog på automatiseringarna och tog skärmdumparna. |
