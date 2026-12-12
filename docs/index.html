@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second hand i butik</title>
+<style>
+  :root { --ink:#1f1f1f; --mid:#6b6b6b; --line:#e2e2e2; --bg:#f6f5f3; --card:#fff; --accent:#1f1f1f; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  .wrap { max-width:960px; margin:0 auto; padding:0 20px; }
+  .hero { padding:72px 0 40px; }
+  .eyebrow { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--mid); margin:0 0 12px; }
+  h1 { font-size:clamp(30px, 5vw, 44px); line-height:1.15; margin:0 0 16px; max-width:720px; }
+  .lead { font-size:18px; color:var(--mid); max-width:620px; margin:0 0 28px; }
+  .cta { display:inline-flex; align-items:center; gap:10px; padding:14px 22px; background:var(--accent); color:#fff; border-radius:8px; text-decoration:none; font-weight:600; }
+  .cta:hover { opacity:.88; }
+  .ghost { margin-left:12px; color:var(--ink); font-weight:600; text-decoration:none; border-bottom:1px solid var(--line); }
+  h2 { font-size:14px; letter-spacing:.08em; text-transform:uppercase; color:var(--mid); margin:48px 0 16px; }
+  .roles { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; }
+  .role { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:22px; }
+  .role h3 { margin:0 0 6px; font-size:18px; }
+  .role p { margin:0; color:var(--mid); font-size:15px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; }
+  .doc { display:block; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; text-decoration:none; color:var(--ink); transition:border-color .15s; }
+  .doc:hover { border-color:var(--ink); }
+  .doc b { display:block; font-size:15px; }
+  .doc span { font-size:13px; color:var(--mid); }
+  .num { font-variant-numeric:tabular-nums; color:var(--mid); margin-right:6px; }
+  footer { margin:64px 0 40px; padding-top:20px; border-top:1px solid var(--line); color:var(--mid); font-size:14px; display:flex; gap:20px; flex-wrap:wrap; }
+  footer a { color:var(--ink); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Del A · Förstå kunden</p>
+    <h1>Ett gemensamt verktyg för second hand i butik</h1>
+    <p class="lead">Butiken registrerar inlämnade plagg, bedömer skicket och får ett prisförslag. Huvudkontoret sätter reglerna och följer hur det går i varje butik.</p>
+    <a class="cta" href="05-design/prototyp/">Öppna prototypen →</a>
+    <a class="ghost" href="https://github.com/users/rianaghd/projects/1">GitHub Project</a>
+  </section>
+
+  <h2>Tre roller</h2>
+  <div class="roles">
+    <div class="role"><h3>Butikspersonal</h3><p>Registrerar plagg med skick och pris, markerar sålt och bekräftar återvinning efter 60 dagar.</p></div>
+    <div class="role"><h3>Samordnare</h3><p>Ändrar grundpriser och följer andel sålda inom 30 dagar per butik.</p></div>
+    <div class="role"><h3>Admin</h3><p>Skapar butiker och användare och inaktiverar konton.</p></div>
+  </div>
+
+  <h2>Dokumentation</h2>
+  <div class="grid">
+    <a class="doc" href="https://github.com/rianaghd/kappahl-secondhand/blob/main/docs/01-foretaget.md"><b><span class="num">01</span>Företaget</b><span>Intressenter, personas, scope</span></a>
+    <a class="doc" href="https://github.com/rianaghd/kappahl-secondhand/blob/main/docs/02-kundfragor.md"><b><span class="num">02</span>Kundfrågor</b><span>Frågor, svar och vad de ändrade</span></a>
+    <a class="doc" href="https://github.com/rianaghd/kappahl-secondhand/blob/main/docs/03-use-cases.md"><b><span class="num">03</span>Use cases</b><span>Diagram och sex use cases</span></a>
+    <a class="doc" href="https://github.com/rianaghd/kappahl-secondhand/blob/main/docs/04-user-stories.md"><b><span class="num">04</span>User stories</b><span>15 stories, 4 missbruksberättelser</span></a>
+    <a class="doc" href="https://github.com/rianaghd/kappahl-secondhand/blob/main/docs/05-design/README.md"><b><span class="num">05</span>Design</b><span>Skisser, wireframes, prototyp</span></a>
+    <a class="doc" href="https://github.com/rianaghd/kappahl-secondhand/blob/main/docs/06-teknisk-plan.md"><b><span class="num">06</span>Teknisk plan</b><span>ER, API, behörigheter, mätvärden</span></a>
+  </div>
+
+  <footer>
+    <a href="https://github.com/rianaghd/kappahl-secondhand">Repot på GitHub</a>
+    <a href="https://github.com/users/rianaghd/projects/1">GitHub Project</a>
+    <span>React · .NET 10 · EF Core · Docker</span>
+  </footer>
+</div>
+</body>
+</html>
