@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second hand – prototyp</title>
+<style>
+  :root { --ink:#222; --mid:#777; --line:#bbb; --soft:#eee; --bg:#fafafa; --white:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  header { display:flex; align-items:center; gap:24px; padding:12px 24px; background:var(--white); border-bottom:2px solid var(--ink); }
+  header .logo { font-weight:700; }
+  header nav { display:flex; gap:4px; flex:1; flex-wrap:wrap; }
+  header nav a { padding:6px 12px; border:1px solid transparent; border-radius:4px; color:var(--ink); text-decoration:none; }
+  header nav a.active { border-color:var(--ink); background:var(--soft); }
+  header .user { color:var(--mid); }
+  main { max-width:1040px; margin:0 auto; padding:24px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .trace { font-size:12px; color:var(--mid); margin-bottom:20px; }
+  .box { background:var(--white); border:1px solid var(--line); border-radius:6px; padding:20px; margin-bottom:20px; }
+  label { display:block; font-size:13px; color:var(--mid); margin-bottom:4px; }
+  input, select { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:4px; font:inherit; background:var(--white); }
+  input[type=checkbox], input[type=radio] { width:auto; }
+  .row { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px; margin-bottom:16px; }
+  button, .btn { display:inline-block; padding:8px 16px; border:1px solid var(--ink); border-radius:4px; background:var(--soft); font:inherit; color:var(--ink); cursor:pointer; text-decoration:none; }
+  button.primary, .btn.primary { background:var(--ink); color:var(--white); }
+  button.small { padding:4px 10px; font-size:13px; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--soft); }
+  th { font-size:13px; color:var(--mid); font-weight:600; border-bottom:1px solid var(--line); }
+  tr.click { cursor:pointer; } tr.click:hover, tr.sel { background:var(--soft); }
+  .price { font-size:28px; font-weight:700; }
+  .muted { color:var(--mid); font-size:13px; }
+  .err { color:var(--ink); border-left:4px solid var(--ink); padding:6px 10px; background:var(--soft); margin-top:8px; font-size:14px; }
+  .tag { display:inline-block; padding:1px 8px; border:1px solid var(--line); border-radius:10px; font-size:12px; }
+  .actions { display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; }
+  .center { max-width:380px; margin:60px auto; }
+  .note { font-size:12px; color:var(--mid); border:1px dashed var(--line); padding:8px 12px; border-radius:4px; margin-top:16px; }
+  .bar { height:10px; background:var(--soft); border:1px solid var(--line); position:relative; min-width:100px; }
+  .bar span { position:absolute; inset:0 auto 0 0; background:var(--mid); }
+  .bar i { position:absolute; left:50%; top:-4px; bottom:-4px; border-left:2px dashed var(--ink); }
+  .grades { display:flex; gap:16px; padding-top:6px; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<header id="hdr" class="hidden">
+  <span class="logo">Second hand</span>
+  <nav id="nav"></nav>
+  <span class="user" id="who"></span>
+  <a href="#v1" class="btn small" onclick="logout()">Logga ut</a>
+</header>
+<main id="app"></main>
+
+<script>
+// All data är påhittad.
+const CATS = [
+  { name: "Överdelar", base: 150 }, { name: "Byxor", base: 200 }, { name: "Klänningar och kjolar", base: 200 },
+  { name: "Ytterplagg", base: 300 }, { name: "Barnplagg (Newbie)", base: 100 },
+];
+const FACTOR = { A: 1.0, B: 0.7, C: 0.4 };
+const ROLES = {
+  personal:   { who: "Sara Lindqvist · Butik Lindhaga", start: "v2", nav: [["v2","Ny inlämning"],["v3","Butikens plagg"],["v4","Att återvinna"]] },
+  samordnare: { who: "Johanna Berg · Samordnare",       start: "v6", nav: [["v6","Översikt per butik"],["v5","Prisregler"]] },
+  admin:      { who: "Ali Haddad · Admin",              start: "v7", nav: [["v7","Användare"]] },
+};
+let role = null;
+let draft = [];
+let lastSaved = [];
+let nextNo = 1042;
+const today = "2026-12-12";
+const items = [
+  { no: 1031, brand: "Kappahl", cat: "Ytterplagg", size: "M", grade: "B", price: 230, status: "Till salu", reg: "2026-11-20" },
+  { no: 1028, brand: "Newbie", cat: "Barnplagg (Newbie)", size: "86", grade: "A", price: 100, status: "Till salu", reg: "2026-11-02" },
+  { no: 1019, brand: "Kappahl", cat: "Byxor", size: "38", grade: "A", price: 200, status: "Såld", reg: "2026-10-28", sold: today },
+  { no: 1004, brand: "Kappahl", cat: "Överdelar", size: "S", grade: "C", price: 50, status: "Till salu", reg: "2026-10-05" },
+  { no: 998,  brand: "Kappahl", cat: "Klänningar och kjolar", size: "40", grade: "B", price: 140, status: "Till salu", reg: "2026-09-30" },
+  { no: 990,  brand: "Newbie", cat: "Barnplagg (Newbie)", size: "104", grade: "B", price: 70, status: "Såld", reg: "2026-09-25", sold: "2026-10-03" },
+];
+const stores = [
+  { name: "Butik Lindhaga", in: 142, sold30: 58, days: 24, adj: [
+    { no: 1031, sug: 210, fin: 230, why: "Nästan oanvänd, lappar kvar", by: "Sara Lindqvist", at: "2026-11-20" },
+    { no: 1004, sug: 60, fin: 50, why: "Liten fläck på ärmen", by: "Sara Lindqvist", at: "2026-10-05" } ] },
+  { name: "Butik Strandby", in: 96, sold30: 44, days: 31, adj: [
+    { no: 2210, sug: 140, fin: 160, why: "Populär modell", by: "Leo Ek", at: "2026-11-28" } ] },
+  { name: "Butik Björkvik", in: 61, sold30: 39, days: 38, adj: [] },
+  { name: "Butik Ekeby", in: 0, sold30: null, days: null, adj: [] },
+];
+const users = [
+  { name: "Sara Lindqvist", email: "sara.l@exempel.se", role: "Butikspersonal", store: "Butik Lindhaga", active: true },
+  { name: "Leo Ek", email: "leo.e@exempel.se", role: "Butikspersonal", store: "Butik Strandby", active: true },
+  { name: "Maja Holm", email: "maja.h@exempel.se", role: "Butikspersonal", store: "Butik Lindhaga", active: false },
+  { name: "Johanna Berg", email: "johanna.b@exempel.se", role: "Samordnare", store: "–", active: true },
+  { name: "Ali Haddad", email: "ali.h@exempel.se", role: "Admin", store: "–", active: true },
+];
+
+const $ = (s) => document.querySelector(s);
+const kr = (n) => n + " kr";
+const base = (c) => CATS.find((x) => x.name === c).base;
+const daysSince = (d) => Math.round((new Date(today) - new Date(d)) / 864e5);
+const trace = (t) => `<div class="trace">${t}</div>`;
+
+function login(r) { role = r; location.hash = ROLES[r].start; }
+function logout() { role = null; }
+
+const views = {
+  v1() {
+    return `<div class="center box">
+      <h1>Logga in</h1>${trace("V1 · US-4.1")}
+      <div style="margin-bottom:12px"><label>E-post</label><input value="sara.l@exempel.se"></div>
+      <div style="margin-bottom:16px"><label>Lösenord</label><input type="password" value="hemligt"></div>
+      <button class="primary" style="width:100%" onclick="login('personal')">Logga in</button>
+      <div class="note">Prototyp: välj vilken roll du vill testa.<br><br>
+        <button class="small" onclick="login('personal')">Butikspersonal</button>
+        <button class="small" onclick="login('samordnare')">Samordnare</button>
+        <button class="small" onclick="login('admin')">Admin</button></div>
+    </div>`;
+  },
+
+  v2() {
+    const opts = CATS.map((c) => `<option>${c.name}</option>`).join("");
+    return `<h1>Ny inlämning</h1>${trace("V2 · US-1.1, US-1.2, US-1.3, US-1.4 · UC-1")}
+    <div class="box">
+      <div class="row">
+        <div><label>Märke</label><select id="brand"><option>Kappahl</option><option>Newbie</option></select></div>
+        <div><label>Kategori</label><select id="cat" onchange="calc()">${opts.replace("<option>Ytterplagg", "<option selected>Ytterplagg")}</select></div>
+        <div><label>Storlek</label><input id="size" value="M"></div>
+      </div>
+      <label>Skick</label>
+      <div class="grades">
+        <label><input type="radio" name="g" value="A" onchange="calc()"> A – som nytt</label>
+        <label><input type="radio" name="g" value="B" checked onchange="calc()"> B – lite använt</label>
+        <label><input type="radio" name="g" value="C" onchange="calc()"> C – synligt använt</label>
+      </div>
+      <div class="row" style="margin-top:20px; align-items:end">
+        <div><label>Prisförslag</label><div class="price" id="sug"></div><div class="muted" id="formula"></div></div>
+        <div><label>Slutpris (kr)</label><input id="fin" type="number"><div class="muted" id="range"></div></div>
+        <div><label>Motivering (krävs om priset ändras)</label><input id="why"></div>
+      </div>
+      <div id="err"></div>
+      <div class="actions"><button onclick="addItem()">+ Lägg till plagg</button></div>
+    </div>
+    <div class="box">
+      <h3 style="margin-top:0">Plagg i inlämningen (${draft.length})</h3>
+      ${draft.length ? `<table><tr><th>Märke</th><th>Kategori</th><th>Storlek</th><th>Skick</th><th>Förslag</th><th>Slutpris</th></tr>
+        ${draft.map((d) => `<tr><td>${d.brand}</td><td>${d.cat}</td><td>${d.size}</td><td>${d.grade}</td><td>${kr(d.sug)}</td><td>${kr(d.price)}</td></tr>`).join("")}</table>`
+        : `<p class="muted">Inga plagg än. Lägg till plaggen i kundens påse ett i taget.</p>`}
+      <div class="actions" style="margin-top:16px"><button class="primary" onclick="saveSubmission()">Spara inlämning</button></div>
+      <p class="muted">Inga uppgifter om kunden sparas.</p>
+    </div>`;
+  },
+
+  v2b() {
+    return `<h1>Inlämning sparad</h1>${trace("V2 · US-1.4 · UC-1")}
+    <div class="box">
+      <p>Skriv numret på prislappen för varje plagg:</p>
+      <table><tr><th>Nummer</th><th>Plagg</th><th>Pris</th></tr>
+      ${lastSaved.map((d) => `<tr><td><b>${d.no}</b></td><td>${d.cat}, ${d.size}, skick ${d.grade}</td><td>${kr(d.price)}</td></tr>`).join("")}</table>
+      <div class="actions" style="margin-top:16px"><a class="btn" href="#v3">Till butikens plagg</a><a class="btn primary" href="#v2">Ny inlämning</a></div>
+    </div>`;
+  },
+
+  v3() {
+    const q = (window.q3 || "").trim();
+    const list = items.filter((i) => !q || String(i.no).includes(q) || (i.brand + i.cat + i.size).toLowerCase().includes(q.toLowerCase()));
+    return `<h1>Butikens plagg</h1>${trace("V3 · US-2.1, US-2.2, US-2.3 · UC-2")}
+    <div class="box">
+      <div class="row">
+        <div><label>Sök på nummer från prislappen, eller märke, storlek, kategori</label><input id="q" value="${q}" oninput="window.q3=this.value; render(); const e=$('#q'); e.focus(); e.setSelectionRange(e.value.length,e.value.length)"></div>
+      </div>
+      ${list.length ? `<table><tr><th>Nummer</th><th>Märke</th><th>Kategori</th><th>Storlek</th><th>Skick</th><th>Pris</th><th>Status</th><th></th></tr>
+      ${list.map((i) => `<tr><td><b>${i.no}</b></td><td>${i.brand}</td><td>${i.cat}</td><td>${i.size}</td><td>${i.grade}</td><td>${kr(i.price)}</td>
+        <td><span class="tag">${i.status}</span></td><td style="text-align:right">${
+          i.status === "Till salu" ? `<button class="small primary" onclick="sell(${i.no})">Markera sålt</button>`
+          : i.status === "Såld" && i.sold === today ? `<button class="small" onclick="undo(${i.no})">Ångra</button>`
+          : `<span class="muted">Låst</span>`}</td></tr>`).join("")}</table>`
+        : `<p>Hittades inte.</p>`}
+      <p class="muted">Ett sålt plagg kan ångras samma dag. Priset på ett sålt plagg ändras aldrig.</p>
+    </div>`;
+  },
+
+  v4() {
+    const old = items.filter((i) => i.status === "Till salu" && daysSince(i.reg) >= 60);
+    return `<h1>Att återvinna</h1>${trace("V4 · US-2.4 · UC-3")}
+    <div class="box">
+      <p>Plagg som hängt i 60 dagar eller mer, räknat från registreringen. Bocka i de plagg du har plockat från hängaren.</p>
+      ${old.length ? `<table><tr><th></th><th>Nummer</th><th>Plagg</th><th>Registrerad</th><th>Dagar</th></tr>
+      ${old.map((i) => `<tr><td><input type="checkbox" class="rc" value="${i.no}"></td><td><b>${i.no}</b></td><td>${i.cat}, ${i.size}</td><td>${i.reg}</td><td>${daysSince(i.reg)}</td></tr>`).join("")}</table>
+      <div class="actions" style="margin-top:16px"><button class="primary" onclick="recycle()">Bekräfta återvinning</button></div>`
+        : `<p class="muted">Inga plagg har hängt i 60 dagar.</p>`}
+      <p class="muted">Inget flyttas automatiskt. Återvunna plagg räknas som osålda i statistiken.</p>
+    </div>`;
+  },
+
+  v5() {
+    return `<h1>Prisregler</h1>${trace("V5 · US-3.1, US-3.2 · UC-4")}
+    <div class="box">
+      <table><tr><th>Kategori</th><th>Grundpris</th><th></th></tr>
+      ${CATS.map((c, n) => `<tr><td>${c.name}</td><td><input type="number" value="${c.base}" id="bp${n}" style="max-width:120px"> kr</td>
+        <td style="text-align:right"><button class="small" onclick="setBase(${n})">Spara</button></td></tr>`).join("")}</table>
+      <div class="row" style="margin-top:20px; align-items:end">
+        <div><label>Ny kategori</label><input id="nc" placeholder="Namn"></div>
+        <div><label>Grundpris</label><input id="ncp" type="number" placeholder="kr"></div>
+        <div><button onclick="addCat()">+ Lägg till kategori</button></div>
+      </div>
+      <div id="err5"></div>
+      <p class="muted">Ändringar gäller bara plagg som registreras efter ändringen. Samma regler i alla butiker.</p>
+    </div>
+    <div class="box">
+      <h3 style="margin-top:0">Skickfaktorer</h3>
+      <table><tr><th>Skick</th><th>Faktor</th></tr>
+      <tr><td>A – som nytt</td><td>1,0</td></tr><tr><td>B – lite använt</td><td>0,7</td></tr><tr><td>C – synligt använt</td><td>0,4</td></tr></table>
+      <p class="muted">Prisförslag = grundpris × faktor. Butiken får justera ±20 % med motivering.</p>
+    </div>`;
+  },
+
+  v6() {
+    const sel = window.s6 ?? 0;
+    const s = stores[sel];
+    return `<h1>Översikt per butik</h1>${trace("V6 · US-3.3, US-3.4 · UC-5")}
+    <div class="box">
+      <p class="muted">Mål: minst 50 % av plaggen säljs inom 30 dagar (streckad linje).</p>
+      <table><tr><th>Butik</th><th>Inlämnade</th><th>Sålda inom 30 dagar</th><th></th><th>Snittid på hängaren</th></tr>
+      ${stores.map((x, n) => `<tr class="click ${n === sel ? "sel" : ""}" onclick="window.s6=${n}; render()"><td>${x.name}</td><td>${x.in}</td>
+        <td>${x.sold30 === null ? "Ingen data" : x.sold30 + " %"}</td>
+        <td>${x.sold30 === null ? "" : `<div class="bar"><span style="width:${x.sold30}%"></span><i></i></div>`}</td>
+        <td>${x.days === null ? "Ingen data" : x.days + " dagar"}</td></tr>`).join("")}</table>
+    </div>
+    <div class="box">
+      <h3 style="margin-top:0">Prisjusteringar – ${s.name}</h3>
+      ${s.adj.length ? `<table><tr><th>Plagg</th><th>Förslag</th><th>Slutpris</th><th>Motivering</th><th>Vem</th><th>När</th></tr>
+      ${s.adj.map((a) => `<tr><td>${a.no}</td><td>${kr(a.sug)}</td><td>${kr(a.fin)}</td><td>${a.why}</td><td>${a.by}</td><td>${a.at}</td></tr>`).join("")}</table>`
+        : `<p class="muted">Inga prisjusteringar.</p>`}
+      <p class="muted">Samordnaren kan bara läsa här, inte ändra plaggen.</p>
+    </div>`;
+  },
+
+  v7() {
+    return `<h1>Användare</h1>${trace("V7 · US-4.2, US-4.3 · UC-6")}
+    <div class="box">
+      <table><tr><th>Namn</th><th>E-post</th><th>Roll</th><th>Butik</th><th>Status</th><th></th></tr>
+      ${users.map((u, n) => `<tr><td>${u.name}</td><td>${u.email}</td><td>${u.role}</td><td>${u.store}</td>
+        <td><span class="tag">${u.active ? "Aktiv" : "Inaktiv"}</span></td>
+        <td style="text-align:right">${u.active && u.role !== "Admin" ? `<button class="small" onclick="users[${n}].active=false; render()">Inaktivera</button>` : ""}</td></tr>`).join("")}</table>
+      <p class="muted">Ett inaktiverat konto kan inte logga in. Plaggen personen registrerat ligger kvar.</p>
+    </div>
+    <div class="box">
+      <h3 style="margin-top:0">Ny användare</h3>
+      <div class="row">
+        <div><label>Namn</label><input id="un"></div>
+        <div><label>E-post</label><input id="ue"></div>
+        <div><label>Roll</label><select id="ur"><option>Butikspersonal</option><option>Samordnare</option><option>Admin</option></select></div>
+        <div><label>Butik (krävs för butikspersonal)</label><select id="us"><option value="">Välj butik</option>${stores.map((s) => `<option>${s.name}</option>`).join("")}</select></div>
+      </div>
+      <div id="err7"></div>
+      <div class="actions"><button class="primary" onclick="addUser()">Skapa användare</button></div>
+    </div>`;
+  },
+};
+
+// ----- Händelser -----
+function calc() {
+  const g = document.querySelector("input[name=g]:checked").value;
+  const c = $("#cat").value;
+  const sug = Math.round(base(c) * FACTOR[g]);
+  $("#sug").textContent = kr(sug);
+  $("#formula").textContent = `${base(c)} kr × ${String(FACTOR[g]).replace(".", ",")}`;
+  $("#fin").value = sug;
+  $("#range").textContent = `Tillåtet: ${Math.ceil(sug * 0.8)}–${Math.floor(sug * 1.2)} kr`;
+}
+function addItem() {
+  const g = document.querySelector("input[name=g]:checked").value;
+  const cat = $("#cat").value, sug = Math.round(base(cat) * FACTOR[g]);
+  const price = Number($("#fin").value), why = $("#why").value.trim();
+  if (!$("#size").value.trim()) return showErr("#err", "Fyll i storlek.");
+  if (price < Math.ceil(sug * 0.8) || price > Math.floor(sug * 1.2)) return showErr("#err", "Priset måste ligga inom ±20 % av förslaget.");
+  if (price !== sug && !why) return showErr("#err", "Skriv en motivering när du ändrar priset.");
+  draft.push({ brand: $("#brand").value, cat, size: $("#size").value, grade: g, sug, price });
+  render();
+}
+function saveSubmission() {
+  if (!draft.length) return showErr("#err", "Lägg till minst ett plagg innan du sparar.");
+  lastSaved = draft.map((d) => ({ ...d, no: nextNo++ }));
+  lastSaved.forEach((d) => items.unshift({ ...d, status: "Till salu", reg: today }));
+  draft = [];
+  location.hash = "v2b";
+}
+function sell(no) { const i = items.find((x) => x.no === no); i.status = "Såld"; i.sold = today; render(); }
+function undo(no) { const i = items.find((x) => x.no === no); i.status = "Till salu"; delete i.sold; render(); }
+function recycle() {
+  document.querySelectorAll(".rc:checked").forEach((c) => { items.find((x) => x.no === Number(c.value)).status = "Återvunnen"; });
+  render();
+}
+function setBase(n) {
+  const v = Number($("#bp" + n).value);
+  if (v <= 0) return showErr("#err5", "Grundpriset måste vara större än 0.");
+  CATS[n].base = v; showErr("#err5", `Sparat. ${CATS[n].name} har nu grundpris ${v} kr för nya plagg.`);
+}
+function addCat() {
+  const name = $("#nc").value.trim(), p = Number($("#ncp").value);
+  if (!name || p <= 0) return showErr("#err5", "Fyll i namn och ett grundpris större än 0.");
+  if (CATS.some((c) => c.name.toLowerCase() === name.toLowerCase())) return showErr("#err5", "Kategorin finns redan.");
+  CATS.push({ name, base: p }); render();
+}
+function addUser() {
+  const u = { name: $("#un").value.trim(), email: $("#ue").value.trim(), role: $("#ur").value, store: $("#us").value || "–", active: true };
+  if (!u.name || !u.email) return showErr("#err7", "Fyll i namn och e-post.");
+  if (users.some((x) => x.email === u.email)) return showErr("#err7", "E-postadressen finns redan.");
+  if (u.role === "Butikspersonal" && u.store === "–") return showErr("#err7", "Butikspersonal måste kopplas till en butik.");
+  users.push(u); render();
+}
+function showErr(sel, msg) { $(sel).innerHTML = `<div class="err">${msg}</div>`; }
+
+// ----- Navigering -----
+const ACCESS = { v2: "personal", v2b: "personal", v3: "personal", v4: "personal", v5: "samordnare", v6: "samordnare", v7: "admin" };
+function render() {
+  let v = location.hash.slice(1) || "v1";
+  if (!views[v]) v = "v1";
+  // Direktlänk till en vy (t.ex. för skärmdumpar) loggar in med rätt roll.
+  if (ACCESS[v] && role !== ACCESS[v]) role = ACCESS[v];
+  if (v === "v1") role = null;
+  $("#hdr").classList.toggle("hidden", !role);
+  if (role) {
+    $("#who").textContent = ROLES[role].who;
+    $("#nav").innerHTML = ROLES[role].nav.map(([id, t]) => `<a href="#${id}" class="${v === id || (v === "v2b" && id === "v2") ? "active" : ""}">${t}</a>`).join("");
+  }
+  $("#app").innerHTML = views[v]();
+  if (v === "v2") calc();
+}
+window.addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>
