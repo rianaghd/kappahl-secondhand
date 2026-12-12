@@ -19,6 +19,8 @@ Ett gemensamt verktyg där butiker registrerar inlämnade second hand-plagg, bed
 **Prototyp:** [https://rianaghd.github.io/kappahl-secondhand/05-design/prototyp/](https://rianaghd.github.io/kappahl-secondhand/05-design/prototyp/) (HTML, se [05-design](docs/05-design/README.md))
 **GitHub Project:** [Kappahl Second Hand](https://github.com/users/rianaghd/projects/1)
 
+Fältet Type heter **Typ** i projektet, eftersom GitHub har reserverat namnet "Type" för sina egna issue types.
+
 ## Del B – Bygg och leverera
 _Fylls i vecka 50: driftsatt app, testkonton per roll, hur man kör lokalt, demovideo._
 
