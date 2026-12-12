@@ -1,6 +1,6 @@
 # 06 – Teknisk plan
 
-> Bygger på kundens svar i tråden (Kim, 7 dec). Antaganden som väntar på svar på mina egna frågor är markerade med **(antagande)**.
+> Bygger på kundens svar i tråden: svaren till Hager (7 dec) och svaren på mina egna frågor (12 dec). Hänvisningar: "H" = svar till Hager, "R" = svar till mig.
 
 ## 1. Domänmodell (ER-diagram)
 
@@ -29,7 +29,7 @@ erDiagram
         string PasswordHash
         string DisplayName
         string Role "StoreStaff | Coordinator | Admin"
-        int StoreId FK "null för Coordinator och Admin"
+        int StoreId FK "krävs för StoreStaff, null för övriga (R8)"
         bool IsActive
     }
     CATEGORY {
@@ -47,6 +47,7 @@ erDiagram
         int Id PK
         int StoreId FK
         int CreatedByUserId FK
+        string DiscountCode "Should: rabattkod som tack (R1)"
         datetime CreatedAt
     }
     ITEM {
@@ -73,7 +74,7 @@ erDiagram
         int Id PK
         int ItemId FK
         int UserId FK
-        string Action "Created | PriceAdjusted | Sold | Recycled"
+        string Action "Created | Corrected | PriceAdjusted | Sold | SaleUndone | Recycled"
         string OldValue
         string NewValue
         datetime Timestamp
@@ -83,14 +84,20 @@ erDiagram
 ### Viktiga designbeslut
 | Beslut | Varför (kundsvar) |
 |---|---|
-| `BasePriceAtIntake` och `FactorAtIntake` sparas på varje plagg | En ändrad prisregel ska bara gälla nya plagg (svar 6). |
-| `SuggestedPrice` och `FinalPrice` är separata fält | Butiken får justera ±20 % och måste motivera (svar 5). |
-| `AUDIT_LOG` | Systemet ska spara vem som ändrade vad och när (svar 8). |
-| `SUBMISSION` med flera `ITEM` | En kund lämnar oftast in en påse med flera plagg (svar 2). |
-| `ItemNumber` | Plagget kopplas till systemet med ett nummer på prislappen (svar 3). |
-| `Brand` som enum med två värden | Bara Kappahl och Newbie tas emot (svar 4). |
-| `User.IsActive` i stället för radering | När någon slutar inaktiveras kontot, plaggen ligger kvar (svar 1). |
-| Nekade plagg sparas inte **(antagande)** | Plagg sämre än C tas inte emot (svar 4, 7). |
+| `BasePriceAtIntake` och `FactorAtIntake` sparas på varje plagg | En ändrad prisregel ska bara gälla nya plagg (H6). |
+| `SuggestedPrice` och `FinalPrice` är separata fält | Butiken får justera ±20 % och måste motivera (H5). |
+| `AUDIT_LOG` | Systemet ska spara vem som ändrade vad och när (H8). |
+| `SUBMISSION` med flera `ITEM` | En kund lämnar oftast in en påse med flera plagg (H2). |
+| Inga kunduppgifter sparas | Spara inga namn eller kontaktuppgifter om kunden (R1). Rabattkoden är bara en text på inlämningen. |
+| Statusarna `OnSale`, `Sold`, `Recycled` | Personalen markerar sålt i appen (R2) och bekräftar återvinning själv (R3). |
+| Ingen automatisk återvinning | Appen visar en lista med plagg som hängt i 60 dagar, personalen bekräftar (R3). |
+| Rättning tillåts bara på osålda plagg | Skick, kategori och storlek får rättas så länge plagget inte är sålt (R6). |
+| "Såld" kan ångras samma dag | Felmarkering kan ångras samma dag, aldrig senare (R6). |
+| En anställd hör till en butik | `User.StoreId` är ett enda värde (R8). |
+| `ItemNumber` | Plagget kopplas till systemet med ett nummer på prislappen (H3). |
+| `Brand` som enum med två värden | Bara Kappahl och Newbie tas emot (H4). |
+| `User.IsActive` i stället för radering | När någon slutar inaktiveras kontot, plaggen ligger kvar (H1). |
+| Nekade plagg sparas inte i första versionen | Antal nekade med orsak är "bra att ha", inte första versionen (R9). |
 
 ### Prisberäkning
 ```
@@ -98,6 +105,11 @@ Prisförslag = Category.BasePrice × ConditionFactor.Factor
 Slutpris    = Prisförslag, eller justerat inom ±20 % med motivering
 ```
 Exempel: Jacka, grundpris 300 kr, skick B → 300 × 0,7 = **210 kr**. Tillåtet slutpris: 168–252 kr.
+
+Ingen får gå utanför ±20 % i första versionen (R5). Om skick eller kategori rättas räknas prisförslaget om, och slutpriset måste fortfarande ligga inom ±20 % av det nya förslaget.
+
+### Startkategorier (R4)
+Överdelar · Byxor · Klänningar och kjolar · Ytterplagg · Barnplagg (Newbie)
 
 ## 2. Arkitekturskiss
 
@@ -135,12 +147,14 @@ flowchart LR
 |---|---|---|
 | POST | `/api/price-suggestion` | Räkna ut prisförslag från kategori + skick (förhandsvisning) |
 | POST | `/api/submissions` | Registrera en inlämning med ett eller flera plagg |
-| GET | `/api/items?status=&search=` | Butikens plagg, sök på nummer, märke, storlek, kategori |
+| GET | `/api/items?status=&search=` | Butikens plagg, sök på nummer från prislappen, märke, storlek, kategori (R2) |
 | GET | `/api/items/{id}` | Ett plagg (404 om annan butik) |
+| PATCH | `/api/items/{id}` | Rätta skick, kategori eller storlek (409 om sålt) (R6) |
 | PATCH | `/api/items/{id}/price` | Justera pris ±20 % med motivering (409 om sålt) |
 | POST | `/api/items/{id}/sell` | Markera som sålt |
-| GET | `/api/items/overdue` | Plagg som hängt i 60 dagar eller mer |
-| POST | `/api/items/{id}/recycle` | Skicka till återvinning |
+| POST | `/api/items/{id}/undo-sell` | Ångra såld, bara samma dag (409 annars) (R6) |
+| GET | `/api/items/overdue` | Plagg som hängt i 60 dagar eller mer (R3) |
+| POST | `/api/items/{id}/recycle` | Bekräfta att plagget skickats till återvinning |
 | GET | `/api/items/{id}/history` | Ändringshistorik för plagget |
 
 ### Samordnare
@@ -151,6 +165,8 @@ flowchart LR
 | PUT | `/api/categories/{id}` | Ändra grundpris (gäller bara nya plagg) |
 | GET | `/api/condition-factors` | Lista skickfaktorer |
 | PUT | `/api/condition-factors/{grade}` | Ändra faktor |
+| GET | `/api/items/all?storeId=&status=` | Enskilda plagg i alla butiker, bara läsa (R7) |
+| GET | `/api/price-adjustments?storeId=` | Alla prisjusteringar med motivering, per butik (R5) |
 | GET | `/api/stats/stores?from=&to=` | Inlämnade, andel sålda, snittid på hängaren per butik |
 | GET | `/api/stats/stores/{id}` | Detaljer för en butik |
 
@@ -173,7 +189,9 @@ flowchart LR
 | Registrera inlämning och plagg | ✅ egen butik | ❌ | ❌ |
 | Se prisförslag | ✅ | ✅ | ❌ |
 | Justera pris ±20 % med motivering | ✅ egen butik, ej sålda | ❌ | ❌ |
-| Markera såld / återvinning | ✅ egen butik | ❌ | ❌ |
+| Rätta skick, kategori, storlek | ✅ egen butik, ej sålda | ❌ | ❌ |
+| Markera såld / ångra samma dag | ✅ egen butik | ❌ | ❌ |
+| Bekräfta återvinning | ✅ egen butik | ❌ | ❌ |
 | Se plaggets historik | ✅ egen butik | ✅ | ❌ |
 | Ändra kategorier och grundpriser | ❌ | ✅ | ❌ |
 | Ändra skickfaktorer | ❌ | ✅ | ❌ |
@@ -184,7 +202,8 @@ flowchart LR
 ### Vilken data varje roll ser
 | Data | Butikspersonal | Samordnare | Admin |
 |---|---|---|---|
-| Plagg | Bara sin egen butiks | Alla butikers (läsa) **(antagande)** | Inga |
+| Plagg | Bara sin egen butiks | Alla butikers, bara läsa (R7) | Inga (R7) |
+| Kunduppgifter | Sparas inte (R1) | Sparas inte | Sparas inte |
 | Prisjusteringar och motiveringar | Egen butik | Alla butiker | Inga |
 | Kategorier, grundpriser, faktorer | Läsa | Läsa och ändra | Inga |
 | Statistik | Ingen | Alla butiker | Ingen |
@@ -197,7 +216,10 @@ flowchart LR
 | Inte inloggad | 401 |
 | Fel roll för funktionen | 403 |
 | Personal frågar efter plagg i annan butik | 404 (avslöjar inte att plagget finns) |
-| Ändra pris på sålt plagg | 409 |
+| Ändra pris, skick, kategori eller storlek på sålt plagg | 409 |
+| Ångra "såld" en senare dag | 409 |
+| Samordnare försöker ändra ett plagg | 403 |
+| Admin försöker se plagg eller statistik | 403 |
 | Justering över ±20 % eller utan motivering | 400 |
 | Inaktiverat konto försöker logga in | 401 |
 
@@ -205,7 +227,7 @@ flowchart LR
 
 | # | Mätvärde | Mål | Hur det mäts |
 |---|---|---|---|
-| 1 | Andel plagg sålda inom 30 dagar | ≥ 50 % (Kims mål, svar 9) | `Count(SoldAt - RegisteredAt ≤ 30 dagar) / Count(alla registrerade för ≥ 30 dagar sedan)` per butik |
-| 2 | Tid för att registrera ett plagg | < 60 sekunder (svar 2) | Klienten mäter tiden från att formuläret öppnas tills plagget sparas, och skickar med den. Snittet per butik visas för samordnaren. |
+| 1 | Andel plagg sålda inom 30 dagar | ≥ 50 % (Kims mål, H9) | `Count(SoldAt - RegisteredAt ≤ 30 dagar) / Count(alla registrerade för ≥ 30 dagar sedan)` per butik. Tiden räknas från registreringen, och plagg som gått till återvinning räknas som osålda (R10). |
+| 2 | Tid för att registrera ett plagg | < 60 sekunder (H2) | Klienten mäter tiden från att formuläret öppnas tills plagget sparas, och skickar med den. Snittet per butik visas för samordnaren. |
 
-Fler siffror i samordnarens översikt: antal inlämnade plagg och genomsnittlig tid på hängaren per butik (svar 9).
+Fler siffror i samordnarens översikt: antal inlämnade plagg och genomsnittlig tid på hängaren per butik (H9).
