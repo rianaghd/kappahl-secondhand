@@ -16,8 +16,8 @@ Ett gemensamt verktyg där butiker registrerar inlämnade second hand-plagg, bed
 | AI-logg | [docs/ai-logg.md](docs/ai-logg.md) |
 | Skärmdumpar av boardet | [docs/board/](docs/board/) |
 
-**Prototyp:** _[Figma-länk]_
-**GitHub Project:** _[länk]_
+**Prototyp:** [docs/05-design/prototyp](docs/05-design/prototyp/index.html) (HTML, se [05-design](docs/05-design/README.md))
+**GitHub Project:** [Kappahl Second Hand](https://github.com/users/rianaghd/projects/1)
 
 ## Del B – Bygg och leverera
 _Fylls i vecka 50: driftsatt app, testkonton per roll, hur man kör lokalt, demovideo._
