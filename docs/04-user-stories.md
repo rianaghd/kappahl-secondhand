@@ -218,3 +218,8 @@ Kim säger att två saker absolut inte får hända: att någon ser eller ändrar
 | US-4.1 Logga in | | | |
 | US-4.2 Skapa användare | | | |
 | MB-1 till MB-4 | | | |
+
+### Varför Must räcker
+Kims problem är att varje butik gör på sitt eget sätt och att huvudkontoret inte ser vad som händer. Must-stories löser just det: samma prisregel i alla butiker (US-1.1, US-3.1), plaggen går att följa från inlämning till såld eller återvunnen (US-1.4, US-2.1, US-2.2, US-2.4) och samordnaren ser siffrorna per butik (US-3.3). Det täcker Kims tre viktigaste saker (H10).
+
+Must är 11 stories och 4 missbruksberättelser, med storlek S till L. Ingen story är XL, och missbruksberättelserna är regler i API:et som testas tillsammans med sina stories. Det ska gå att bygga på vecka 50. Should och Could tas bara med om det finns tid över.
