@@ -11,7 +11,14 @@ Huvudflöden som går att klicka igenom:
 - [ ] **Admin:** logga in → användare → skapa användare med roll och butik → inaktivera konto
 
 ## Skisser
-Foton på pappersskisser ligger i [`skisser/`](skisser/).
+Digitala skisser i handritad stil, gjorda före wireframes. Ligger i [`skisser/`](skisser/).
+
+| Skiss | Vy | Kommentar |
+|---|---|---|
+| [1A](skisser/skiss-1a-ny-inlamning.png) | Ny inlämning | Listan över plagg under formuläret. **Vald**, fungerar bättre på smal skärm. |
+| [1B](skisser/skiss-1b-ny-inlamning.png) | Ny inlämning | Listan till höger. Man ser hela påsen, men det blir trångt. |
+| [2](skisser/skiss-2-oversikt.png) | Översikt per butik | Staplar med målet 50 % som streck. |
+| [3](skisser/skiss-3-anvandare.png) | Användare | Inaktivera i stället för radera. |
 
 ## Wireframes
 
